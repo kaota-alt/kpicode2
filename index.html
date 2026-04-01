@@ -1,0 +1,442 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--g1:#00d4ff;--g2:#7b2fff}
+body,div,span,input,button{font-family:'Share Tech Mono',monospace}
+.root{background:#05080f;border-radius:18px;padding:22px;position:relative;overflow:hidden;border:1px solid #0d2137}
+.root::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 30% at 20% 0%,rgba(0,212,255,.06) 0%,transparent 70%),radial-gradient(ellipse 50% 25% at 80% 100%,rgba(123,47,255,.07) 0%,transparent 70%);pointer-events:none;z-index:0}
+.scan::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.05) 3px,rgba(0,0,0,.05) 4px);pointer-events:none;z-index:1}
+.ov{position:absolute;inset:0;background:rgba(5,8,15,.97);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:18px}
+.ov.show{display:flex}
+.ov-canvas{position:absolute;inset:0;border-radius:18px}
+.ov-content{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center}
+.ring-outer{width:160px;height:160px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:20px}
+.ring-outer::before{content:'';position:absolute;inset:-3px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));animation:spin 2s linear infinite}
+.ring-outer::after{content:'';position:absolute;inset:0;border-radius:50%;background:#05080f}
+.ring-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:150px;height:150px;border-radius:50%}
+.ring-lv-txt{font-size:11px;letter-spacing:.3em;color:#4a7a9b}
+.ring-lv-num{font-size:60px;line-height:1;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:popIn .5s cubic-bezier(.175,.885,.32,1.5) both}
+@keyframes popIn{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.ov-title{font-size:26px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.06em;margin-bottom:6px;animation:slideUp .5s .3s both}
+.ov-prev{font-size:13px;color:#4a7a9b;margin-bottom:4px;animation:slideUp .5s .4s both}
+.ov-xptxt{font-size:12px;color:#4a7a9b;margin-bottom:16px;animation:slideUp .5s .5s both}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.ov-bar-wrap{width:240px;height:8px;background:#0d1f30;border-radius:4px;overflow:hidden;margin-bottom:28px;animation:slideUp .5s .55s both}
+.ov-bar-fill{height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));animation:fillBar .9s .6s both;width:0%}
+@keyframes fillBar{from{width:0%}to{width:100%}}
+.ov-btn{font-size:12px;letter-spacing:.2em;padding:10px 36px;cursor:pointer;font-family:inherit;animation:slideUp .5s .7s both;position:relative;border:none;background:transparent}
+.ov-btn-inner{position:relative;z-index:1;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ov-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(#05080f,#05080f) padding-box,linear-gradient(90deg,var(--g1),var(--g2)) border-box;border:1px solid transparent;border-radius:2px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;position:relative;z-index:2}
+.logo{font-size:12px;letter-spacing:.18em;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.pill{font-size:11px;letter-spacing:.1em;padding:4px 14px;border-radius:2px;text-transform:uppercase;background:transparent;border:none;position:relative}
+.pill::before{content:'';position:absolute;inset:0;border-radius:2px;background:linear-gradient(#05080f,#05080f) padding-box,linear-gradient(90deg,var(--g1),var(--g2)) border-box;border:1px solid transparent}
+.pill-txt{position:relative;z-index:1;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.pill.danger::before{background:linear-gradient(#05080f,#05080f) padding-box,linear-gradient(90deg,#ff3344,#ff6600) border-box}
+.pill.danger .pill-txt{background:linear-gradient(90deg,#ff3344,#ff6600);-webkit-background-clip:text;background-clip:text}
+.pill.warn::before{background:linear-gradient(#05080f,#05080f) padding-box,linear-gradient(90deg,#ffaa00,#ff6600) border-box}
+.pill.warn .pill-txt{background:linear-gradient(90deg,#ffaa00,#ff6600);-webkit-background-clip:text;background-clip:text}
+.rc{border-radius:8px;padding:16px 18px;margin-bottom:14px;position:relative;overflow:hidden;z-index:2;background:#08111a}
+.rc::before{content:'';position:absolute;inset:0;border-radius:8px;background:linear-gradient(#08111a,#08111a) padding-box,linear-gradient(135deg,var(--g1),var(--g2)) border-box;border:1px solid transparent;pointer-events:none}
+.rc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--g1),var(--g2));opacity:.8}
+.rc-inner{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+.badge{width:58px;height:58px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.badge::before{content:'';position:absolute;inset:0;border-radius:6px;background:linear-gradient(135deg,var(--g1),var(--g2));opacity:.12}
+.badge::after{content:'';position:absolute;inset:1px;border-radius:5px;border:1px solid transparent;background:linear-gradient(#08111a,#08111a) padding-box,linear-gradient(135deg,var(--g1),var(--g2)) border-box}
+.badge-lv{font-size:10px;letter-spacing:.2em;color:#4a7a9b;position:relative;z-index:1}
+.badge-num{font-size:26px;line-height:1;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;z-index:1}
+.rc-info{flex:1;min-width:0}
+.rc-title{font-size:19px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.04em}
+.rc-sub{font-size:11px;color:#4a7a9b;margin-top:3px}
+.xp-wrap{margin-top:10px}
+.xp-labels{display:flex;justify-content:space-between;margin-bottom:5px}
+.xp-lbl{font-size:10px;letter-spacing:.12em;color:#4a7a9b;text-transform:uppercase}
+.xp-val-txt{font-size:11px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.xp-track{height:14px;background:#0a131d;border-radius:3px;overflow:visible;position:relative;border:1px solid #0d2a3d}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));transition:width .8s cubic-bezier(.4,0,.2,1);position:relative;border-radius:2px}
+.xp-fill::after{content:'';position:absolute;right:-1px;top:-3px;width:3px;height:20px;background:white;border-radius:2px;opacity:.5;filter:blur(1px)}
+.xp-shimmer{position:absolute;top:0;left:-80%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);animation:shimmer 2s infinite}
+@keyframes shimmer{0%{left:-40%}100%{left:110%}}
+.xp-ticks{display:flex;justify-content:space-between;padding:4px 0 0}
+.xp-tick{font-size:10px;color:#1e3a4a}
+.xp-tick.done{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.daily-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.xp-btn{font-size:11px;letter-spacing:.1em;padding:7px 18px;border-radius:3px;cursor:pointer;font-family:inherit;text-transform:uppercase;border:none;background:transparent;position:relative}
+.xp-btn::before{content:'';position:absolute;inset:0;border-radius:3px;background:linear-gradient(#08111a,#08111a) padding-box,linear-gradient(90deg,var(--g1),var(--g2)) border-box;border:1px solid transparent}
+.xp-btn-txt{position:relative;z-index:1;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.xp-btn:disabled .xp-btn-txt{background:none;-webkit-text-fill-color:#2a4a5a}
+.xp-btn:disabled::before{background:linear-gradient(#08111a,#08111a) padding-box,#0d2137 border-box}
+.xp-earned-pop{font-size:12px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;opacity:0}
+.xp-earned-pop.pop{animation:earnpop 1s forwards}
+@keyframes earnpop{0%{opacity:1;transform:translateY(0)}70%{opacity:1;transform:translateY(-8px)}100%{opacity:0;transform:translateY(-14px)}}
+
+/* ══ INPUTS — 修正済み ══ */
+.inputs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px;position:relative;z-index:2}
+.ic{background:#08111a;border-radius:4px;padding:10px 10px 8px;border:1px solid #0d2137}
+.ic.accent{position:relative;border:none}
+/* グラデーションボーダーをpseudo-elementで実現 （inputには適用しない） */
+.ic.accent::before{content:'';position:absolute;inset:0;border-radius:4px;background:linear-gradient(#08111a,#08111a) padding-box,linear-gradient(90deg,var(--g1),var(--g2)) border-box;border:1px solid transparent;pointer-events:none;z-index:0}
+.ic label{display:block;font-size:10px;letter-spacing:.1em;color:#4a7a9b;margin-bottom:6px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.ic.accent label{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+/* ★ inputには -webkit-text-fill-color を使わない ★ */
+.ic input{width:100%;background:transparent;border:none;outline:none;font-size:18px;color:#a8d8ea;text-align:right;padding:0;font-family:inherit;position:relative;z-index:1}
+/* accentカードのinputだけ色を変える — text-fill-colorは使わずcolorのみ */
+.ic.accent input{color:var(--g1)}
+
+.al{border-radius:4px;padding:11px 16px;margin-bottom:12px;display:flex;align-items:flex-start;gap:12px;position:relative;z-index:2}
+.al-ok{background:rgba(0,255,136,.04);border:1px solid #00ff8820}.al-ok .al-h{color:#00ff88}
+.al-warn{background:rgba(255,170,0,.04);border:1px solid #ffaa0030}.al-warn .al-h{color:#ffaa00}
+.al-danger{background:rgba(255,51,68,.04);border:1px solid #ff334430}
+.al-danger .al-h{background:linear-gradient(90deg,#ff3344,#ff6600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.al-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.al-ok .al-dot{background:#00ff88}.al-warn .al-dot{background:#ffaa00}.al-danger .al-dot{background:linear-gradient(135deg,#ff3344,#ff6600)}
+.al-h{font-size:12px;margin-bottom:3px}.al-b{font-size:11px;color:#4a7a9b;line-height:1.7;flex:1}
+.hero-row{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-bottom:10px;position:relative;z-index:2}
+.hc{background:#08111a;border-radius:6px;padding:20px 22px;position:relative;overflow:hidden;border:1px solid #0d2137}
+.hc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.hc::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,212,255,.04),transparent);pointer-events:none}
+.hc-tag{font-size:10px;letter-spacing:.18em;color:#4a7a9b;text-transform:uppercase;margin-bottom:12px}
+.hc-num{font-size:72px;line-height:.85;letter-spacing:-3px;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hc-unit{font-size:16px;color:#4a7a9b;margin-left:4px}
+.hc-sub{font-size:11px;color:#4a7a9b;margin-top:12px;line-height:1.7}
+.corner{position:absolute;width:10px;height:10px;border-style:solid;opacity:.5}
+.corner.tl{top:8px;left:8px;border-width:1px 0 0 1px;border-color:var(--g1)}
+.corner.tr{top:8px;right:8px;border-width:1px 1px 0 0;border-color:var(--g2)}
+.corner.bl{bottom:8px;left:8px;border-width:0 0 1px 1px;border-color:var(--g1)}
+.corner.br{bottom:8px;right:8px;border-width:0 1px 1px 0;border-color:var(--g2)}
+.sc{display:flex;flex-direction:column;gap:10px}
+.scard{background:#08111a;border-radius:6px;padding:14px 16px;border:1px solid #0d2137;flex:1;position:relative;overflow:hidden}
+.scard::before{content:'';position:absolute;top:0;left:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--g1),var(--g2))}
+.scard-tag{font-size:10px;letter-spacing:.1em;color:#4a7a9b;text-transform:uppercase;margin-bottom:8px}
+.scard-num{font-size:32px;line-height:1;letter-spacing:-1px}
+.scard-unit{font-size:13px;color:#4a7a9b}
+.scard-sub{font-size:11px;color:#4a7a9b;margin-top:4px}
+.cadence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px;position:relative;z-index:2}
+.cad{background:#08111a;border-radius:6px;padding:16px;border:1px solid #0d2137;position:relative;overflow:hidden}
+.cad::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:#0d2137}
+.cad.hi::after{background:linear-gradient(90deg,var(--g1),var(--g2))}
+.cad-tag{font-size:10px;letter-spacing:.1em;color:#4a7a9b;text-transform:uppercase;margin-bottom:10px}
+.cad-num{font-size:36px;line-height:1;letter-spacing:-1px;color:#5a8aaa}
+.cad.hi .cad-num{background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cad-unit{font-size:13px;color:#4a7a9b}
+.cad-sub{font-size:11px;color:#4a7a9b;margin-top:5px}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:2}
+.panel{background:#08111a;border-radius:6px;padding:16px;border:1px solid #0d2137;position:relative;overflow:hidden}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,.25),rgba(123,47,255,.25),transparent)}
+.panel-tag{font-size:10px;letter-spacing:.15em;color:#4a7a9b;text-transform:uppercase;margin-bottom:14px}
+.fn{display:flex;align-items:center}
+.fn-box{flex:1;text-align:center}
+.fn-n{font-size:20px;color:#5a8aaa}
+.fn-n.acc{background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.fn-l{font-size:10px;letter-spacing:.06em;color:#4a7a9b;margin-top:4px;text-transform:uppercase}
+.fn-sep{display:flex;flex-direction:column;align-items:center;padding:0 6px;flex-shrink:0}
+.fn-arr{font-size:14px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.fn-r{font-size:10px;color:#4a7a9b;margin-top:2px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #0d2137;border-radius:3px;overflow:hidden;margin-top:12px}
+.g4c{padding:8px 10px;border-right:1px solid #0d2137}.g4c:last-child{border-right:none}
+.g4l{font-size:10px;letter-spacing:.06em;color:#4a7a9b;text-transform:uppercase;margin-bottom:3px}
+.g4v{font-size:13px;color:#a8d8ea}
+.tlt{position:relative;height:6px;background:#0a131d;border-radius:3px;margin-bottom:12px;overflow:hidden;border:1px solid #0d2137}
+.tlt-done{height:100%;background:linear-gradient(90deg,rgba(0,212,255,.3),rgba(123,47,255,.3))}
+.tlt-win{position:absolute;top:0;height:100%;background:linear-gradient(90deg,rgba(0,212,255,.12),rgba(123,47,255,.12))}
+.tlt-dl{position:absolute;top:-4px;width:2px;height:14px;background:linear-gradient(180deg,#ff3344,#ff6600);border-radius:1px}
+.tlt-now{position:absolute;top:-4px;width:2px;height:14px;background:linear-gradient(180deg,var(--g1),var(--g2));border-radius:1px}
+.tl-foot{display:flex;justify-content:space-between;margin-bottom:10px}
+.tl-lbl{font-size:10px;color:#4a7a9b}
+.xpb-row{margin-bottom:10px}
+.xpb-head{display:flex;justify-content:space-between;margin-bottom:5px}
+.xpb-lbl{font-size:10px;letter-spacing:.08em;color:#4a7a9b;text-transform:uppercase}
+.xpb-val{font-size:11px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.xpb-track{height:6px;background:#0a131d;border-radius:2px;overflow:hidden;border:1px solid #0d2137}
+.xpb-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.float-xp{position:fixed;font-size:15px;pointer-events:none;z-index:9999;animation:floatup 1.4s ease forwards;font-family:'Share Tech Mono',monospace;letter-spacing:.1em}
+@keyframes floatup{0%{opacity:1;transform:translateY(0) scale(1)}60%{opacity:1;transform:translateY(-40px) scale(1.2)}100%{opacity:0;transform:translateY(-70px) scale(.8)}}
+</style>
+
+<div class="root scan" id="root">
+  <div class="ov" id="ov">
+    <canvas class="ov-canvas" id="ovCanvas"></canvas>
+    <div class="ov-content">
+      <div class="ring-outer">
+        <div class="ring-inner">
+          <span class="ring-lv-txt">LEVEL</span>
+          <span class="ring-lv-num" id="ovNum">—</span>
+        </div>
+      </div>
+      <div class="ov-title" id="ovTitle">—</div>
+      <div class="ov-prev" id="ovPrev">—</div>
+      <div class="ov-xptxt" id="ovXPtxt">TOTAL XP: —</div>
+      <div class="ov-bar-wrap"><div class="ov-bar-fill"></div></div>
+      <button class="ov-btn" id="ovBtn"><span class="ov-btn-inner">// CONTINUE</span></button>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <span class="logo">KPI // 逆算管理システム</span>
+    <div class="pill" id="statusPill"><span class="pill-txt" id="pillTxt">ON TRACK</span></div>
+  </div>
+
+  <div class="rc">
+    <div class="rc-inner">
+      <div class="badge"><span class="badge-lv">LV</span><span class="badge-num" id="lvNum">1</span></div>
+      <div class="rc-info">
+        <div class="rc-title" id="rcTitle">ルーキー</div>
+        <div class="rc-sub" id="rcSub">XPを稼いでランクアップしよう</div>
+        <div class="xp-wrap">
+          <div class="xp-labels">
+            <span class="xp-lbl">TOTAL XP GAUGE</span>
+            <span class="xp-val-txt" id="xpValTxt">0 / 400 XP</span>
+          </div>
+          <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"><div class="xp-shimmer"></div></div></div>
+          <div class="xp-ticks">
+            <span class="xp-tick" id="tick1">LV1</span><span class="xp-tick" id="tick2">LV2</span>
+            <span class="xp-tick" id="tick3">LV3</span><span class="xp-tick" id="tick4">LV4</span>
+            <span class="xp-tick" id="tick5">LV5</span><span class="xp-tick" id="tick6">LV6</span>
+          </div>
+        </div>
+        <div class="daily-row">
+          <button class="xp-btn" id="dailyBtn"><span class="xp-btn-txt" id="dailyBtnTxt">+ 日次目標達成 [+30XP]</span></button>
+          <span class="xp-earned-pop" id="xpPop">+30 XP !!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="inputs">
+    <div class="ic"><label>営業日数</label><input id="biz" type="number" value="20" min="1"></div>
+    <div class="ic"><label>経過日数</label><input id="elapsed" type="number" value="5" min="0"></div>
+    <div class="ic"><label>月間目標</label><input id="target" type="number" value="11" min="1"></div>
+    <div class="ic"><label>突破実績</label><input id="actual" type="number" value="2" min="0"></div>
+    <div class="ic"><label>余材</label><input id="stock" type="number" value="6" min="0"></div>
+    <div class="ic"><label>リードタイム</label><input id="lead" type="number" value="5" min="0"></div>
+    <!-- ★ accentカードだけinputのスタイルをシンプルに ★ -->
+    <div class="ic accent">
+      <label>突破率 %</label>
+      <input id="passRate" type="number" value="40" min="1" max="100">
+    </div>
+  </div>
+
+  <div id="alertBox" class="al al-ok">
+    <div class="al-dot" id="alDot"></div>
+    <div class="al-b"><div class="al-h" id="alH">—</div><span id="alB">—</span></div>
+  </div>
+
+  <div class="hero-row">
+    <div class="hc scan">
+      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+      <div class="hc-tag">// 本日のアクション目標</div>
+      <div><span class="hc-num" id="heroNum">—</span><span class="hc-unit">件/日</span></div>
+      <div class="hc-sub" id="heroSub">—</div>
+    </div>
+    <div class="sc">
+      <div class="scard">
+        <div class="scard-tag">// 不足設定数（月間）</div>
+        <div class="scard-num" id="sShort" style="color:#ffaa00">—<span class="scard-unit"> 件</span></div>
+        <div class="scard-sub" id="sShortSub">—</div>
+      </div>
+      <div class="scard">
+        <div class="scard-tag">// 期待突破数</div>
+        <div class="scard-num" id="sExp" style="color:#00ff88">—<span class="scard-unit"> 件</span></div>
+        <div class="scard-sub" id="sExpSub">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cadence">
+    <div class="cad"><div class="cad-tag">// 月間 残り設定数</div><div class="cad-num" id="cMon">—<span class="cad-unit"> 件</span></div><div class="cad-sub" id="cMonSub">—</div></div>
+    <div class="cad"><div class="cad-tag">// 週間 必要設定数</div><div class="cad-num" id="cWeek">—<span class="cad-unit"> 件/週</span></div><div class="cad-sub" id="cWeekSub">—</div></div>
+    <div class="cad hi"><div class="cad-tag">// 本日 必要設定数</div><div class="cad-num" id="cDay">—<span class="cad-unit"> 件/日</span></div><div class="cad-sub" id="cDaySub">—</div></div>
+  </div>
+
+  <div class="bottom">
+    <div class="panel">
+      <div class="panel-tag">// パイプライン逆算フロー</div>
+      <div class="fn">
+        <div class="fn-box"><div class="fn-n" id="fSet">—</div><div class="fn-l">追加設定</div></div>
+        <div class="fn-sep"><div class="fn-arr">▶</div><div class="fn-r">×70%</div></div>
+        <div class="fn-box"><div class="fn-n" id="fExec">—</div><div class="fn-l">面談実施</div></div>
+        <div class="fn-sep"><div class="fn-arr">▶</div><div class="fn-r" id="fPassR">×40%</div></div>
+        <div class="fn-box"><div class="fn-n acc" id="fGoal">—</div><div class="fn-l">書類突破</div></div>
+      </div>
+      <div class="g4">
+        <div class="g4c"><div class="g4l">突破率</div><div class="g4v" id="mPass">—</div></div>
+        <div class="g4c"><div class="g4l">着座率</div><div class="g4v">70%</div></div>
+        <div class="g4c"><div class="g4l">設定→突破</div><div class="g4v" id="mPer">—</div></div>
+        <div class="g4c"><div class="g4l">有効残日数</div><div class="g4v" id="mEff">—</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-tag">// 月内タイムライン</div>
+      <div class="xpb-row">
+        <div class="xpb-head"><span class="xpb-lbl">書類突破 進捗</span><span class="xpb-val" id="xpPassVal">—</span></div>
+        <div class="xpb-track"><div class="xpb-fill" id="xpPass" style="width:0%"></div></div>
+      </div>
+      <div class="xpb-row">
+        <div class="xpb-head"><span class="xpb-lbl">日数 消化率</span><span class="xpb-val" id="xpDayVal">—</span></div>
+        <div class="xpb-track"><div class="xpb-fill" id="xpDay" style="width:0%"></div></div>
+      </div>
+      <div class="tlt">
+        <div class="tlt-done" id="tlDone" style="width:0%"></div>
+        <div class="tlt-win" id="tlWin" style="left:0%;width:0%"></div>
+        <div class="tlt-dl" id="tlDl" style="left:50%"></div>
+        <div class="tlt-now" id="tlNow" style="left:25%"></div>
+      </div>
+      <div class="tl-foot">
+        <span class="tl-lbl">DAY 1</span>
+        <span class="tl-lbl" id="tlDlLbl">DEADLINE</span>
+        <span class="tl-lbl" id="tlEnd">MONTH END</span>
+      </div>
+      <div class="g4">
+        <div class="g4c"><div class="g4l">今日</div><div class="g4v" id="mToday">—</div></div>
+        <div class="g4c"><div class="g4l">DL</div><div class="g4v" id="mDl" style="color:#ff3344">—</div></div>
+        <div class="g4c"><div class="g4l">残り</div><div class="g4v" id="mRem">—</div></div>
+        <div class="g4c"><div class="g4l">進捗</div><div class="g4v" id="mProg">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SEAT=0.7;
+const $=id=>document.getElementById(id);
+const safe=(v,fb=0)=>{const n=parseFloat(v);return isFinite(n)?n:fb;};
+const clamp=(v,mn=0,mx=100)=>Math.min(mx,Math.max(mn,v));
+const pct=v=>clamp(v).toFixed(1)+'%';
+const RANKS=[
+  {lv:1,title:'ルーキー',    g1:'#4a9aba',g2:'#1e6fa8',min:0},
+  {lv:2,title:'ハンター',    g1:'#00d4ff',g2:'#0077ff',min:40},
+  {lv:3,title:'エース',      g1:'#00ff88',g2:'#00d4ff',min:100},
+  {lv:4,title:'エキスパート',g1:'#ffdd00',g2:'#ffaa00',min:180},
+  {lv:5,title:'マスター',    g1:'#ff6600',g2:'#ff3344',min:280},
+  {lv:6,title:'レジェンド',  g1:'#ff3344',g2:'#7b2fff',min:370},
+];
+const XP_MAX=400;
+let bonusXP=0,prevLv=1,dailyUsed=false;
+
+function setTheme(r){
+  $('root').style.setProperty('--g1',r.g1);
+  $('root').style.setProperty('--g2',r.g2);
+  // inputの色もJS側でセット（CSS変数を使う）
+  const inp=$('passRate');
+  inp.style.color=r.g1;
+}
+
+let ovAnim=null;
+function startParticles(r){
+  const cvs=$('ovCanvas');
+  cvs.width=cvs.offsetWidth||600;cvs.height=cvs.offsetHeight||500;
+  const ctx=cvs.getContext('2d');
+  const pts=[];
+  for(let i=0;i<140;i++){
+    const a=Math.random()*Math.PI*2,spd=1+Math.random()*5;
+    pts.push({x:cvs.width/2,y:cvs.height/2,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:1,decay:.007+Math.random()*.012,size:2+Math.random()*5,color:Math.random()>.5?r.g1:r.g2});
+  }
+  if(ovAnim)cancelAnimationFrame(ovAnim);
+  function draw(){
+    ctx.clearRect(0,0,cvs.width,cvs.height);
+    let alive=false;
+    for(const p of pts){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.life-=p.decay;
+      if(p.life>0){alive=true;ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);ctx.fill();}}
+    ctx.globalAlpha=1;
+    if(alive)ovAnim=requestAnimationFrame(draw);
+  }
+  draw();
+}
+function showLvUp(rank,prevTitle,xp){
+  setTheme(rank);startParticles(rank);
+  $('ovNum').textContent=rank.lv;$('ovTitle').textContent=rank.title;
+  $('ovPrev').textContent=`${prevTitle}  →  ${rank.title}`;
+  $('ovXPtxt').textContent=`TOTAL XP: ${xp} / ${XP_MAX}`;
+  $('ov').classList.add('show');
+}
+$('ovBtn').addEventListener('click',()=>{$('ov').classList.remove('show');if(ovAnim)cancelAnimationFrame(ovAnim);});
+
+function floatXP(amount,g1,g2){
+  const el=document.createElement('div');el.className='float-xp';
+  el.style.cssText=`color:${g1};left:${Math.random()*50+25}%;top:25%`;
+  el.textContent=`+${amount} XP !!`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1500);
+}
+$('dailyBtn').addEventListener('click',function(){
+  if(dailyUsed)return;
+  dailyUsed=true;bonusXP+=30;
+  $('dailyBtnTxt').textContent='// 本日分 CLAIMED';this.disabled=true;
+  const pop=$('xpPop');pop.classList.remove('pop');void pop.offsetWidth;pop.classList.add('pop');
+  const r=RANKS.find(rk=>rk.lv===prevLv)||RANKS[0];floatXP(30,r.g1,r.g2);calc();
+});
+
+function calcXP(actual,target,elapsed,biz,daily){
+  let xp=0;
+  if(target>0)xp+=Math.round(clamp(actual/target)*200);
+  const dp=biz>0?elapsed/biz:0,pp=target>0?actual/target:0;
+  if(pp>=dp&&pp>0)xp+=60;if(daily>0&&daily<=2)xp+=40;if(actual>=target)xp=370;
+  return clamp(xp+bonusXP,0,XP_MAX);
+}
+function getRank(xp){let r=RANKS[0];for(const rr of RANKS){if(xp>=rr.min)r=rr;}return r;}
+
+function calc(){
+  const biz    =Math.max(1,safe($('biz').value,20));
+  const elapsed=Math.max(0,safe($('elapsed').value,5));
+  const target =Math.max(1,safe($('target').value,11));
+  const actual =Math.max(0,safe($('actual').value,0));
+  const stock  =Math.max(0,safe($('stock').value,0));
+  const lead   =Math.max(0,safe($('lead').value,5));
+  const pInput =clamp(safe($('passRate').value,40),1,100);
+  const PASS=pInput/100;
+  const remaining=Math.max(0,biz-elapsed);
+  const deadlineDay=Math.max(0,biz-lead);
+  const effRem=Math.max(0,deadlineDay-elapsed);
+  const expected=actual+stock*PASS;
+  const gap=Math.max(0,target-expected);
+  const shortage=PASS>0&&SEAT>0?gap/PASS/SEAT:0;
+  const daily=effRem>0?shortage/effRem:shortage>0?shortage:0;
+  const weekly=daily*5;
+  const perPass=PASS>0&&SEAT>0?(1/PASS/SEAT).toFixed(1)+'件':'—';
+  const passPct=clamp(actual/target*100);
+  const dayPct=clamp(elapsed/biz*100);
+  const xp=calcXP(actual,target,elapsed,biz,daily);
+  const rank=getRank(xp);
+  const nextRank=RANKS.find(r=>r.min>xp);
+  if(rank.lv>prevLv){const prevTitle=RANKS.find(r=>r.lv===prevLv)?.title||'—';showLvUp(rank,prevTitle,xp);floatXP(rank.lv*15,rank.g1,rank.g2);}
+  else setTheme(rank);
+  prevLv=rank.lv;
+  $('lvNum').textContent=rank.lv;$('rcTitle').textContent=rank.title;
+  $('rcSub').textContent=nextRank?`次のランク「${nextRank.title}」まで ${nextRank.min-xp} XP`:'▲ MAX RANK — LEGEND ▲';
+  $('xpValTxt').textContent=`${xp} / ${XP_MAX} XP`;$('xpFill').style.width=pct(xp/XP_MAX*100);
+  for(let i=1;i<=6;i++)$('tick'+i).className='xp-tick'+(xp>=RANKS[i-1].min?' done':'');
+  $('heroNum').textContent=daily.toFixed(1);
+  $('heroSub').textContent=effRem>0?`有効残${effRem}日 × ${daily.toFixed(1)}件/日 = 不足${shortage.toFixed(1)}件`:'設定DL超過 — 余材のみ頼りです';
+  $('sShort').innerHTML=shortage.toFixed(1)+'<span class="scard-unit"> 件</span>';
+  $('sShortSub').textContent=`突破率${pInput}% / 着座率70%で逆算`;
+  $('sExp').innerHTML=expected.toFixed(1)+'<span class="scard-unit"> 件</span>';
+  $('sExpSub').textContent=gap>0?`目標まであと${gap.toFixed(1)}件`:'目標達成見込み';
+  $('cMon').innerHTML=shortage.toFixed(1)+'<span class="cad-unit"> 件</span>';$('cMonSub').textContent=`有効${effRem}日で消化`;
+  $('cWeek').innerHTML=weekly.toFixed(1)+'<span class="cad-unit"> 件/週</span>';$('cWeekSub').textContent=`日次${daily.toFixed(1)}件 × 5日`;
+  $('cDay').innerHTML=daily.toFixed(1)+'<span class="cad-unit"> 件/日</span>';$('cDaySub').textContent=effRem>0?`残${effRem}日で達成`:'有効日数なし';
+  $('fSet').textContent=shortage.toFixed(1)+'件';$('fExec').textContent=SEAT>0?(shortage/SEAT).toFixed(1)+'件':'—';
+  $('fGoal').textContent=target+'件';$('fPassR').textContent=`×${pInput}%`;
+  $('mPass').textContent=pInput+'%';$('mPer').textContent=perPass;$('mEff').textContent=effRem+'日';
+  $('xpPass').style.width=pct(passPct);
+  $('xpPass').style.background=passPct>=dayPct?'linear-gradient(90deg,#00ff88,#00d4ff)':passPct>=dayPct*.7?'linear-gradient(90deg,#ffdd00,#ffaa00)':'linear-gradient(90deg,#ff3344,#ff6600)';
+  $('xpPassVal').textContent=`${actual}/${target}件 (${passPct.toFixed(0)}%)`;
+  $('xpDay').style.width=pct(dayPct);$('xpDay').style.background=`linear-gradient(90deg,${rank.g1},${rank.g2})`;
+  $('xpDayVal').textContent=`${elapsed}/${biz}日 (${dayPct.toFixed(0)}%)`;
+  const ep=elapsed/biz*100,dp2=deadlineDay/biz*100,wp=Math.max(0,(Math.min(deadlineDay,biz)-elapsed)/biz*100);
+  $('tlDone').style.width=pct(ep);$('tlWin').style.left=pct(ep);$('tlWin').style.width=pct(wp);
+  $('tlDl').style.left=pct(dp2);$('tlNow').style.left=pct(ep);
+  $('tlDlLbl').textContent=`DL:${deadlineDay}日`;$('tlEnd').textContent=`DAY ${biz}`;
+  $('mToday').textContent=`${elapsed}日目`;$('mDl').textContent=`${deadlineDay}日目`;
+  $('mRem').textContent=`${remaining}日`;$('mProg').textContent=dayPct.toFixed(0)+'%';
+  const sp=$('statusPill'),pt=$('pillTxt'),ab=$('alertBox'),ah=$('alH'),ab2=$('alB');
+  if(effRem<=0){sp.className='pill danger';pt.textContent='DEADLINE EXCEEDED';ab.className='al al-danger';ah.textContent='設定デッドライン超過';ab2.textContent=`リードタイム${lead}日加味。余材${stock}件（期待${(stock*PASS).toFixed(1)}件）で目標${target}件に届くか確認を。`;}
+  else if(effRem<=2&&shortage>0){sp.className='pill danger';pt.textContent='CRITICAL';ab.className='al al-danger';ah.textContent=`デッドラインまで残${effRem}日 — 今すぐ動かないと手遅れです`;ab2.textContent=`${shortage.toFixed(1)}件の設定が必要。1日${daily.toFixed(1)}件ペース。`;}
+  else if(daily>3){sp.className='pill warn';pt.textContent='WARNING';ab.className='al al-warn';ah.textContent=`1日${daily.toFixed(1)}件 — 高負荷ペース`;ab2.textContent=`週換算${weekly.toFixed(1)}件/週。突破率アップか余材積み増しが効果的。`;}
+  else if(shortage<=0){sp.className='pill';pt.textContent='ON TRACK';ab.className='al al-ok';ah.textContent='追加設定なしで目標達成の見込みがあります';ab2.textContent=`実績${actual}件＋余材${stock}件×${pInput}%=期待値${expected.toFixed(1)}件。目標${target}件をカバー。`;}
+  else{sp.className='pill';pt.textContent='ON TRACK';ab.className='al al-ok';ah.textContent=`1日${daily.toFixed(1)}件ペースで目標に届きます`;ab2.textContent=`有効残${effRem}日で${shortage.toFixed(1)}件を消化。週${weekly.toFixed(1)}件/週。`;}
+}
+['biz','elapsed','target','actual','stock','lead','passRate'].forEach(id=>$(id).addEventListener('input',calc));
+calc();
+prevLv=getRank(calcXP(safe($('actual').value,0),safe($('target').value,11),safe($('elapsed').value,5),safe($('biz').value,20),0)).lv;
+</script>
